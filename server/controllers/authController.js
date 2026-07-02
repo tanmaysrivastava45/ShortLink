@@ -29,11 +29,12 @@ export const registerUser = async (req, res, next) => {
       password: hashedPassword,
     });
 
-    generateTokenAndSetCookie(res, user._id);
+    const token = generateTokenAndSetCookie(res, user._id);
 
     res.status(201).json({
       success: true,
       message: 'User registered successfully!',
+      token,
       user: {
         _id: user._id,
         name: user.name,
@@ -75,11 +76,12 @@ export const loginUser = async (req, res, next) => {
       });
     }
 
-    generateTokenAndSetCookie(res, user._id);
+    const token = generateTokenAndSetCookie(res, user._id);
 
     res.status(200).json({
       success: true,
       message: 'Logged in successfully!',
+      token,
       user: {
         _id: user._id,
         name: user.name,

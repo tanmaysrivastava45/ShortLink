@@ -9,6 +9,15 @@ const api = axios.create({
   },
 });
 
+// attach Bearer token from localStorage as fallback when cross-domain third-party cookies are blocked by browser
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (res) => res,
   (err) => {

@@ -7,12 +7,14 @@ export const generateTokenAndSetCookie = (res, userId) => {
 
   const maxAge = 7 * 24 * 60 * 60 * 1000;
 
+  const isProd = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true' || process.env.VERCEL === '1';
+
   res.cookie('jwt', token, {
     // httpOnly prevents client-side JS from accessing token (mitigates XSS)
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: isProd,
     // sameSite 'none' needed for cross-domain cookies in prod (Vercel -> Render)
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    sameSite: isProd ? 'none' : 'lax',
     maxAge,
   });
 

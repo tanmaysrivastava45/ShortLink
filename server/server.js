@@ -12,6 +12,9 @@ connectDB();
 
 const app = express();
 
+// trust proxy is required when deploying behind reverse proxies (like Render or Heroku) for secure cookies
+app.set('trust proxy', 1);
+
 // credentials: true is required for sending HTTP-only JWT cookies across CORS
 app.use(
   cors({
