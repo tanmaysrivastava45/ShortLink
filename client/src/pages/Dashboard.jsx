@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api.js';
 import UrlTable from '../components/UrlTable.jsx';
 import { useAuth } from '../hooks/useAuth.js';
-import { Link as LinkIcon, Sparkles, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Link as LinkIcon, Sparkles, Loader2, AlertCircle, CheckCircle2, ArrowRight, Clock } from 'lucide-react';
 
 const Dashboard = () => {
   const { user } = useAuth();
 
   const [urls, setUrls] = useState([]);
   const [originalUrl, setOriginalUrl] = useState('');
+  const [expiresIn, setExpiresIn] = useState('');
   const [loading, setLoading] = useState(true);
   const [shortening, setShortening] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -53,7 +54,11 @@ const Dashboard = () => {
 
     setShortening(true);
     try {
-      const res = await api.post('/url', { originalUrl });
+      const payload = { originalUrl };
+      if (expiresIn) {
+        payload.expiresInDays = expiresIn;
+      }
+      const res = await api.post('/url', payload);
       
       if (res.data?.success) {
         setUrls([res.data.url, ...urls]);
@@ -143,6 +148,22 @@ const Dashboard = () => {
               required
               className="w-full pl-12 pr-4 py-3.5 bg-darkBg border border-cardBorder rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200"
             />
+          </div>
+
+          <div className="relative sm:w-48 shrink-0">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+              <Clock className="w-5 h-5" />
+            </div>
+            <select
+              value={expiresIn}
+              onChange={(e) => setExpiresIn(e.target.value)}
+              className="w-full pl-12 pr-10 py-3.5 bg-darkBg border border-cardBorder rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 appearance-none"
+            >
+              <option value="">Never expire</option>
+              <option value="1">Expire in 1 Day</option>
+              <option value="7">Expire in 7 Days</option>
+              <option value="30">Expire in 30 Days</option>
+            </select>
           </div>
 
           <button

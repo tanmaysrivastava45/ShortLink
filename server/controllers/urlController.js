@@ -13,7 +13,7 @@ const isValidUrl = (urlString) => {
 
 export const createShortUrl = async (req, res, next) => {
   try {
-    const { originalUrl } = req.body;
+    const { originalUrl, expiresInDays } = req.body;
 
     if (!originalUrl) {
       return res.status(400).json({
@@ -31,10 +31,17 @@ export const createShortUrl = async (req, res, next) => {
 
     const shortCode = nanoid(6);
 
+    let expiresAt = undefined;
+    if (expiresInDays && !isNaN(expiresInDays)) {
+      expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + parseInt(expiresInDays));
+    }
+
     const newUrl = await Url.create({
       originalUrl,
       shortCode,
       owner: req.user._id,
+      expiresAt,
     });
 
     res.status(201).json({
@@ -110,6 +117,15 @@ export const redirectUrl = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: 'Short link not found or has been deleted',
+      });
+    }
+
+    if (url.expiresAt && new Date() > url.expiresAt) {
+      // proactively delete to clean up immediately instead of waiting for MongoDB TTL thread
+      await url.deleteOne();
+      return res.status(404).json({
+        success: false,
+        message: 'This short link has expired',
       });
     }
 

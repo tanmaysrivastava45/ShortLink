@@ -20,6 +20,11 @@ const urlSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    expiresAt: {
+      type: Date,
+      // TTL index: MongoDB will automatically delete the document when this time is reached
+      expires: 0,
+    },
   },
   {
     timestamps: true,

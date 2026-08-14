@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, Trash2, ExternalLink, Calendar, Link as LinkIcon, Loader2 } from 'lucide-react';
+import { Copy, Check, Trash2, ExternalLink, Calendar, Link as LinkIcon, Loader2, Clock } from 'lucide-react';
 
 const UrlTable = ({ urls, onDelete, deletingId }) => {
   const [copiedId, setCopiedId] = useState(null);
@@ -51,6 +51,7 @@ const UrlTable = ({ urls, onDelete, deletingId }) => {
               <th className="py-4 px-6">Original URL</th>
               <th className="py-4 px-6">Short URL</th>
               <th className="py-4 px-6">Created At</th>
+              <th className="py-4 px-6">Expires At</th>
               <th className="py-4 px-6 text-right">Actions</th>
             </tr>
           </thead>
@@ -97,6 +98,13 @@ const UrlTable = ({ urls, onDelete, deletingId }) => {
                     <div className="flex items-center gap-1.5 text-xs">
                       <Calendar className="w-3.5 h-3.5 text-gray-500" />
                       <span>{formatDate(item.createdAt)}</span>
+                    </div>
+                  </td>
+
+                  <td className="py-4 px-6 whitespace-nowrap text-gray-400">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <Clock className="w-3.5 h-3.5 text-gray-500" />
+                      <span>{item.expiresAt ? formatDate(item.expiresAt) : 'Never'}</span>
                     </div>
                   </td>
 
